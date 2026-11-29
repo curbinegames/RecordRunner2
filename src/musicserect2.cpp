@@ -107,7 +107,7 @@ typedef struct music_box_2 {
 typedef struct rec_select_command_s {
 	int music  = 0;
 	int dif    = 1;
-	int folder = 0; /* 0=フォルダ選択, 1=曲選択 */
+	int folder = 1; /* 0=フォルダ選択, 1=曲選択 */
 	int folderNo = 0; /* 選択中のフォルダ */
 } rec_select_command_st;
 
@@ -736,16 +736,15 @@ static void SortSongWithSave(songdata_set_t &songdata, int dif, int &cmd, int fo
 }
 
 static void RecSerectLoadBefCmd(rec_select_command_st &cmd, rec_select_sorttype_ec &sortMode) {
-	int buf[2] = {0, 1};
 	FILE *fp;
 	_wfopen_s(&fp, L"save/SongSelect2.dat", L"rb");
 	if (fp != NULL) {
-		fread(&buf, sizeof(int), 2, fp);
+		fread(&cmd.music, sizeof(int), 1, fp);
+		fread(&cmd.dif, sizeof(int), 1, fp);
 		fread(&sortMode, sizeof(rec_select_sorttype_ec), 1, fp);
+		fread(&cmd.folderNo, sizeof(int), 1, fp);
 		fclose(fp);
 	}
-	cmd.music = buf[0];
-	cmd.dif   = buf[1];
 	return;
 }
 
@@ -753,8 +752,10 @@ static void RecSerectSaveBefCmd(const rec_select_command_st &cmd, rec_select_sor
 	FILE *fp;
 	_wfopen_s(&fp, L"save/SongSelect2.dat", L"wb");
 	if (fp != NULL) {
-		fwrite(&cmd, sizeof(int), 2, fp);
+		fwrite(&cmd.music, sizeof(int), 1, fp);
+		fwrite(&cmd.dif, sizeof(int), 1, fp);
 		fwrite(&sortMode, sizeof(rec_select_sorttype_ec), 1, fp);
+		fwrite(&cmd.folderNo, sizeof(int), 1, fp);
 		fclose(fp);
 	}
 	return;
@@ -876,8 +877,8 @@ private:
 		dxcur_pic_c(L"picture/select/songbarY.png")
 	};
 	dxcur_pic_c folder_bar[2] = {
-		dxcur_pic_c(L"picture/select/songbarB.png"),
-		dxcur_pic_c(L"picture/select/songbarY.png") /* TODO: 画像作る */
+		dxcur_pic_c(L"picture/select/folderB.png"),
+		dxcur_pic_c(L"picture/select/folderY.png")
 	};
 	dxcur_pic_c CRate[5] = {
 		dxcur_pic_c(L"picture/select/MarkD.png"),
@@ -912,12 +913,12 @@ private:
 
 	void DrawMainFolderOne(int dif, int BasePosX, int BasePosY, const tstring &str) const {
 		DrawGraph(BasePosX - 120, BasePosY - 170, this->folder_bar[1].handle(), TRUE);
-		DrawStringToHandle(BasePosX - 30, BasePosY - 157, str.c_str(), COLOR_BLACK, SmallFontData);
+		DrawStringToHandle(BasePosX - 30, BasePosY - 137, str.c_str(), COLOR_BLACK, SmallFontData);
 	}
 
 	void DrawSubFolderOne(int dif, int BasePosX, int BasePosY, const tstring &str) const {
 		DrawGraph(BasePosX - 120, BasePosY - 170, this->folder_bar[0].handle(), TRUE);
-		DrawStringToHandle(BasePosX - 30, BasePosY - 157, str.c_str(), COLOR_WHITE, SmallFontData);
+		DrawStringToHandle(BasePosX - 30, BasePosY - 137, str.c_str(), COLOR_WHITE, SmallFontData);
 	}
 
 	void DrawMainOne(int dif, int BasePosX, int BasePosY, const MUSIC_BOX_2 &songdata) const {
@@ -1285,6 +1286,11 @@ public:
 		this->DrawDifMpal(baseX -  20, baseY - 186, &songdata.mpal, dif);
 		this->DrawDetail( baseX      , baseY      ,  songdata,      dif);
 	}
+
+	void DrawDetailMinimal(int baseX, int baseY, int dif) const {
+		MUSIC_BOX_2 buf;
+		this->DrawDetailAll(baseX, baseY, buf, dif);
+	}
 };
 
 static class rec_serect_jacket_c {
@@ -1369,6 +1375,24 @@ public:
 
 	void UpdateLR(songdata_set_t &songdata, int *cmd, int dif, int vect, int cmd_folder, int cmd_folderNo) {
 		this->detail.SlideDif(vect);
+		if (cmd_folder == 1) {
+			this->detail.FetchDifPic(songdata[*cmd].difP);
+		}
+		SortSongWithSave(songdata, dif, *cmd, cmd_folderNo);
+		if (songdata.sizeSort() == 0) {
+			MUSIC_BOX_2 buf;
+			this->Update4th(buf.jacketPath, cmd_folder);
+		}
+		else {
+			this->Update4th(songdata[*cmd].jacketPath, cmd_folder);
+		}
+	}
+
+	void UpdateInFolder(songdata_set_t &songdata, int *cmd, int dif, int vect, int cmd_folder, int cmd_folderNo) {
+		if (cmd_folder == 1) {
+			this->detail.FetchDifPic(songdata[*cmd].difP);
+		}
+		this->detail.SlideDif(vect);
 		SortSongWithSave(songdata, dif, *cmd, cmd_folderNo);
 		if (songdata.sizeSort() == 0) {
 			MUSIC_BOX_2 buf;
@@ -1384,12 +1408,14 @@ public:
 			this->backpic.DrawBackPic();
 			this->musicbar.DrawFolder(300, cmd);
 			this->disk.DrawDiskSet(-30, 25, songdata.sortMode);
+			this->detail.DrawDetailMinimal(20, 60, cmd.dif);
 			this->previewSnd.CheckTime();
 		}
 		else if (songdata.sizeSort() == 0) {
 			this->backpic.DrawBackPic();
 			this->musicbar.DrawMusic(300, cmd, songdata);
 			this->disk.DrawDiskSet(-30, 25, songdata.sortMode);
+			this->detail.DrawDetailMinimal(20, 60, cmd.dif);
 			this->previewSnd.CheckTime();
 		}
 		else {
@@ -1414,6 +1440,7 @@ static void RecSerectKeyActLR(rec_select_command_st &cmd, int vect,
 	rec_serect_ui_c &uiClass, songdata_set_t &songdata)
 {
 	if (s_folder_list[cmd.folderNo].dif_select == false) { return; }
+	if (cmd.folder == 0) { return; }
 	switch (vect) {
 	case REC_SELECT_VECT_LEFT:
 		cmd.dif--;
@@ -1498,6 +1525,7 @@ static void RecSerectKeyActAll(now_scene_t &next, rec_to_play_set_t &toPlay,
 			cmd.folderNo = cmd.music;
 			songdata.Search(s_folder_list[cmd.music].filter_func, cmd.dif);
 			SortSongWithSave(songdata, cmd.dif, cmd.music, cmd.folderNo);
+			uiClass.UpdateInFolder(songdata, &cmd.music, cmd.dif, REC_SELECT_VECT_DOWN, cmd.folder, cmd.folderNo);
 		}
 		else {
 			// 選択できる曲であるかどうか (Lvが0以上であるかで判定)
