@@ -520,6 +520,7 @@ static std::vector<rec_select_folder_st> s_folder_list = {
 	{ _T("No Miss"),                  false, rec_select_filter_typeNM   },
 	{ _T("Full Combo"),               false, rec_select_filter_typeFC   },
 	{ _T("Perfect"),                  false, rec_select_filter_typePF   },
+	{ _T("Curbine Original"),          true, rec_select_filter_original },
 	{ _T("From Free Music"),           true, rec_select_filter_freem    },
 	{ _T("Nature Prhysm Collection"),  true, rec_select_filter_nature   },
 	{ _T("without Permission"),        true, rec_select_filter_without  },
