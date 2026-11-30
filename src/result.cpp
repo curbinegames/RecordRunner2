@@ -117,7 +117,15 @@ private:
 public:
 	rec_result_charfont_c(void) {
 		for (int i = 0; i < 1; i++) {
-			this->pic[i].SetPicSizeAll(24);
+			this->pic[i].SetPicSizeAll(49);
+			this->pic[i].SetPicSize(24, 'i' - 0x20);
+			this->pic[i].SetPicSize(24, 'I' - 0x20);
+			this->pic[i].SetPicSize(67, 'm' - 0x20);
+			this->pic[i].SetPicSize(67, 'M' - 0x20);
+			this->pic[i].SetPicSize(64, 'q' - 0x20);
+			this->pic[i].SetPicSize(64, 'Q' - 0x20);
+			this->pic[i].SetPicSize(67, 'w' - 0x20);
+			this->pic[i].SetPicSize(67, 'W' - 0x20);
 		}
 	}
 
@@ -225,25 +233,25 @@ public:
 	void set_pic(rec_score_rate_t rank) {
 		switch (rank) {
 		case REC_SCORE_RATE_EX:
-			this->pic.reload(L"picture/rankEX.png");
+			this->pic.reload(L"picture/result/rankEX.png");
 			break;
 		case REC_SCORE_RATE_S:
-			this->pic.reload(L"picture/rankS.png");
+			this->pic.reload(L"picture/result/rankS.png");
 			break;
 		case REC_SCORE_RATE_A:
-			this->pic.reload(L"picture/rankA.png");
+			this->pic.reload(L"picture/result/rankA.png");
 			break;
 		case REC_SCORE_RATE_B:
-			this->pic.reload(L"picture/rankB.png");
+			this->pic.reload(L"picture/result/rankB.png");
 			break;
 		case REC_SCORE_RATE_C:
-			this->pic.reload(L"picture/rankC.png");
+			this->pic.reload(L"picture/result/rankC.png");
 			break;
 		case REC_SCORE_RATE_D:
-			this->pic.reload(L"picture/rankD.png");
+			this->pic.reload(L"picture/result/rankD.png");
 			break;
 		case REC_SCORE_RATE_F:
-			this->pic.reload(L"picture/rankF.png"); /* TODO: 画像作る */
+			this->pic.reload(L"picture/result/rankF.png"); /* TODO: 画像作る */
 			break;
 		default:
 			this->pic.reload(_T(""));
@@ -312,6 +320,7 @@ typedef struct rec_result_pal_s {
 
 static now_scene_t ViewResult(const rec_result_pal_t &val) {
 	dxcur_pic_c resultimg = dxcur_pic_c(_T("picture/result/back.png"));
+	dxcur_pic_c lineimg   = dxcur_pic_c(_T("picture/result/line.png"));
 	rec_result_charfont_c char_font;
 	rec_result_numfont_c num_font;
 	rec_cutin_c cutin;
@@ -323,22 +332,24 @@ static now_scene_t ViewResult(const rec_result_pal_t &val) {
 		ClearDrawScreen(); /* 描画エリアここから */
 
 		/* 背景 */
-		RecRescaleDrawGraph(0, 0, resultimg.handle(), TRUE);
-		
+		DrawExtendGraph(0, 0, WINDOW_SIZE_X, 480 * WINDOW_SIZE_X / 640, resultimg.handle(), TRUE);
+		DrawExtendGraph(0, 0, WINDOW_SIZE_X, 720 * WINDOW_SIZE_X / 1280, lineimg.handle(),   TRUE);
+
 		/* 曲情報 */
 		RecRescaleDrawGraph( 460, 20, val.mat.difBer.handle(), TRUE);
 		RecRescaleDrawString(100, 13, val.songN.c_str(), COLOR_WHITE);
 
 		/* 判定周り */
-		char_font.RescaleDrawString( 20,  50, 60 / 64.0, _T("JUST:"), 0);
+		char_font.RescaleDrawString( 20,  50, 30 / 64.0, _T("JUST:"), 0);
 		num_font.RescaleDrawNum(    140,  52, 30 / 64.0, val.judge.just, CUR_FONT_COLOR_BLUE);
-		char_font.RescaleDrawString( 20,  93, 60 / 64.0, _T("GOOD:"), 0);
+		char_font.RescaleDrawString( 20,  93, 30 / 64.0, _T("GOOD:"), 0);
 		num_font.RescaleDrawNum(    140,  93, 30 / 64.0, val.judge.good, CUR_FONT_COLOR_YELLOW);
-		char_font.RescaleDrawString( 20, 134, 60 / 64.0, _T("SAFE:"), 0);
+		char_font.RescaleDrawString( 20, 134, 30 / 64.0, _T("SAFE:"), 0);
 		num_font.RescaleDrawNum(    140, 134, 30 / 64.0, val.judge.safe, CUR_FONT_COLOR_GREEN);
-		char_font.RescaleDrawString( 20, 175, 60 / 64.0, _T("MISS:"), 0);
+		char_font.RescaleDrawString( 20, 175, 30 / 64.0, _T("MISS:"), 0);
 		num_font.RescaleDrawNum(    140, 175, 30 / 64.0, val.judge.miss, CUR_FONT_COLOR_RED);
-		char_font.RescaleDrawString( 20, 215, 60 / 64.0, _T("COMBO:"), 0);
+		char_font.RescaleDrawString( 20, 215, 30 / 64.0, _T("COMBO:"), 0);
+		char_font.RescaleDrawString(230, 215, 30 / 64.0, _T("/"), 0);
 		num_font.RescaleDrawNum(    155, 215, 30 / 64.0, val.Mcombo,     CUR_FONT_COLOR_BLUE);
 		num_font.RescaleDrawNum(    265, 215, 30 / 64.0, val.noteCount,  CUR_FONT_COLOR_PURPLE);
 
@@ -348,17 +359,19 @@ static now_scene_t ViewResult(const rec_result_pal_t &val) {
 		else { RecRescaleDrawString(10, 340, L"not rise", COLOR_WHITE); }
 
 		/* スコア周り */
-		char_font.RescaleDrawString(280,  40, 60 / 64.0, _T("SCORE:"), 0);
+		char_font.RescaleDrawString(280,  40, 30 / 64.0, _T("SCORE:"), 0);
 		num_font.RescaleDrawNum(    310,  75, 55 / 64.0, val.score, val.mat.fontNo);
-		char_font.RescaleDrawString(300, 150, 60 / 64.0, _T("ACC:"), 0);
+		char_font.RescaleDrawString(300, 150, 30 / 64.0, _T("ACC:"), 0);
 		num_font.RescaleDrawFloat(  430, 150, 30 / 64.0, val.acc,   val.mat.fontNo, 2);
-		char_font.RescaleDrawString(400, 205, 40 / 64.0, _T("GAP:"), 0);
+		char_font.RescaleDrawString(540, 150, 50 / 64.0, _T("%"), 0);
+		char_font.RescaleDrawString(400, 205, 20 / 64.0, _T("GAP:"), 0);
 		num_font.RescaleDrawFloat(  490, 205, 20 / 64.0, val.gap,   CUR_FONT_COLOR_MONO, 2);
-		char_font.RescaleDrawString(400, 230, 40 / 64.0, _T("WIDTH:"), 0);
+		char_font.RescaleDrawString(550, 205, 20 / 64.0, _T("ms"), 0);
+		char_font.RescaleDrawString(400, 230, 20 / 64.0, _T("WIDTH:"), 0);
 		num_font.RescaleDrawFloat(  500, 230, 20 / 64.0, val.width, CUR_FONT_COLOR_MONO, 2);
 
 		/* ランク周り */
-		char_font.RescaleDrawString( 20, 260, 90 / 64.0, _T("RANK:"), 0);
+		char_font.RescaleDrawString( 20, 260, 45 / 64.0, _T("RANK:"), 0);
 		RecRescaleDrawGraph(        140, 260, val.mat.rank.handle(),      TRUE);
 		RecRescaleDrawGraph(          5, 420, val.mat.clearRate.handle(), TRUE);
 		RecRescaleDrawGraph(        336, 252, val.mat.chara.handle(),     TRUE);
