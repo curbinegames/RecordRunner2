@@ -1345,6 +1345,7 @@ public:
 	rec_cutin_c cutin;
 	rec_serect_preview_sound_c previewSnd;
 	rec_serect_snd_c snd;
+	rec_se_system_c folderSnd = rec_se_system_c(_T("sound/folderSel.wav"));
 
 	rec_serect_ui_c() {}
 
@@ -1391,8 +1392,15 @@ public:
 
 	void UpdateInFolder(songdata_set_t &songdata, int *cmd, int dif, int vect, int cmd_folder, int cmd_folderNo) {
 		if (cmd_folder == 1) {
-			this->detail.FetchDifPic(songdata[*cmd].difP);
+			if (songdata.sizeSort() == 0) {
+				this->detail.FetchDifPic(_T("NULL"));
+			}
+			else {
+				this->detail.FetchDifPic(songdata[*cmd].difP);
+			}
 		}
+		this->folderSnd.reserveSound();
+		this->folderSnd.playSound();
 		this->detail.SlideDif(vect);
 		SortSongWithSave(songdata, dif, *cmd, cmd_folderNo);
 		if (songdata.sizeSort() == 0) {

@@ -269,7 +269,7 @@ rec_clear_rank_t RecCRank2ToCRank(rec_clear_type2_et type) {
 #if 1 /* rec_se_system_c */
 
 void rec_se_system_c::LoadBase(const tstring &path) {
-	this->snd = LoadGraph(path.c_str());
+	this->snd = LoadSoundMem(path.c_str());
 	if (this->snd != DXLIB_SND_NULL) {
 		this->path = path;
 		ChangeVolumeSoundMem(optiondata.SEvolume * 255 / 10, this->snd);
@@ -338,7 +338,7 @@ void rec_se_system_c::reserveSound(void) {
 void rec_se_system_c::playSound(void) {
 	if (!this->IsValid()) { return; }
 	if (!this->reserveFlag) { return; }
-	PlaySoundMem(this->snd, DX_PLAYTYPE_BACK, FALSE);
+	PlaySoundMem(this->snd, DX_PLAYTYPE_BACK);
 	this->reserveFlag = false;
 }
 
