@@ -30,6 +30,7 @@
 /* others include */
 #include <RecordLoad2.h>
 #include <recp_cal_ddif_2.h>
+#include <selectBase.h>
 
 /* own include */
 #include <musicserect2.h>
@@ -64,23 +65,6 @@ typedef enum rec_select_key_e {
 	REC_SELECT_KEY_RELORD = 8,
 	REC_SELECT_KEY_ESC    = 9
 } rec_select_key_et;
-
-enum class rec_select_sorttype_ec {
-	DEFAULT,
-	SCORE,
-	LEVEL
-};
-
-rec_select_sorttype_ec &operator++(rec_select_sorttype_ec &val) {
-    switch (val) {
-    case rec_select_sorttype_ec::LEVEL: /* 上限ループ */
-        val = rec_select_sorttype_ec::DEFAULT;
-        break;
-    default:
-        val = static_cast<rec_select_sorttype_ec>(static_cast<int>(val) + 1);
-    }
-    return val;
-}
 
 typedef struct music_box_2 {
 	bool toSecret  = false;
@@ -366,107 +350,107 @@ typedef struct rec_select_folder_s {
 	bool (*filter_func)(const MUSIC_BOX_2 &detail, int view_dif) = nullptr;
 } rec_select_folder_st;
 
-bool rec_select_filter_all(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_all(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.LvType == view_dif); /* 難易度フィルタのみ */
 }
 
-bool rec_select_filter_lv0(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv0(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 0);
 }
 
-bool rec_select_filter_lv1(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv1(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 1);
 }
 
-bool rec_select_filter_lv2(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv2(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 2);
 }
 
-bool rec_select_filter_lv3(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv3(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 3);
 }
 
-bool rec_select_filter_lv4(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv4(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 4);
 }
 
-bool rec_select_filter_lv5(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv5(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 5);
 }
 
-bool rec_select_filter_lv6(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv6(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 6);
 }
 
-bool rec_select_filter_lv7(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv7(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 7);
 }
 
-bool rec_select_filter_lv8(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv8(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 8);
 }
 
-bool rec_select_filter_lv9(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv9(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 9);
 }
 
-bool rec_select_filter_lv10(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv10(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level == 10);
 }
 
-bool rec_select_filter_lv11(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_lv11(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.level >= 11);
 }
 
-bool rec_select_filter_scoreD(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_scoreD(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.Hscore < RED_SCORE_C_BORDER );
 }
 
-bool rec_select_filter_scoreC(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_scoreC(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (IS_BETWEEN_RIGHT_LESS(RED_SCORE_C_BORDER, detail.Hscore, RED_SCORE_B_BORDER));
 }
 
-bool rec_select_filter_scoreB(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_scoreB(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (IS_BETWEEN_RIGHT_LESS(RED_SCORE_B_BORDER, detail.Hscore, RED_SCORE_A_BORDER));
 }
 
-bool rec_select_filter_scoreA(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_scoreA(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (IS_BETWEEN_RIGHT_LESS(RED_SCORE_A_BORDER, detail.Hscore, RED_SCORE_S_BORDER));
 }
 
-bool rec_select_filter_scoreS(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_scoreS(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (IS_BETWEEN_RIGHT_LESS(RED_SCORE_S_BORDER, detail.Hscore, RED_SCORE_RC_BORDER));
 }
 
-bool rec_select_filter_scoreRC(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_scoreRC(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (RED_SCORE_RC_BORDER <= detail.Hscore);
 }
 
-bool rec_select_filter_typeNP(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_typeNP(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.ClearRank == REC_CLEAR_RANK_NO_PLAY);
 }
 
-bool rec_select_filter_typeDP(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_typeDP(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.ClearRank == REC_CLEAR_RANK_DROPED);
 }
 
-bool rec_select_filter_typeCL(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_typeCL(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.ClearRank == REC_CLEAR_RANK_CLEARED);
 }
 
-bool rec_select_filter_typeNM(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_typeNM(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.ClearRank == REC_CLEAR_RANK_NOMISS);
 }
 
-bool rec_select_filter_typeFC(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_typeFC(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.ClearRank == REC_CLEAR_RANK_FULLCOMBO);
 }
 
-bool rec_select_filter_typePF(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_typePF(const MUSIC_BOX_2 &detail, int view_dif) {
 	return (detail.ClearRank == REC_CLEAR_RANK_PERFECT);
 }
 
-bool rec_select_filter_original(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_original(const MUSIC_BOX_2 &detail, int view_dif) {
 	if (detail.LvType != view_dif) { return false; }
 	if (detail.packName == _T("Curbine Original 1")) { return true; }
 	if (detail.packName == _T("Curbine Original 2")) { return true; }
@@ -474,22 +458,22 @@ bool rec_select_filter_original(const MUSIC_BOX_2 &detail, int view_dif) {
 	return false;
 }
 
-bool rec_select_filter_freem(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_freem(const MUSIC_BOX_2 &detail, int view_dif) {
 	if (detail.LvType != view_dif) { return false; }
 	return detail.packName == _T("From Free Music");
 }
 
-bool rec_select_filter_nature(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_nature(const MUSIC_BOX_2 &detail, int view_dif) {
 	if (detail.LvType != view_dif) { return false; }
 	return detail.packName == _T("Nature Prhysm Collection");
 }
 
-bool rec_select_filter_without(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_without(const MUSIC_BOX_2 &detail, int view_dif) {
 	if (detail.LvType != view_dif) { return false; }
 	return detail.packName == _T("without Permission");
 }
 
-bool rec_select_filter_spthanks(const MUSIC_BOX_2 &detail, int view_dif) {
+static bool rec_select_filter_spthanks(const MUSIC_BOX_2 &detail, int view_dif) {
 	if (detail.LvType != view_dif) { return false; }
 	return detail.packName == _T("special thanks");
 }

@@ -13,6 +13,7 @@
 #include <title.h>
 #include <menu.h>
 #include <musicserect2.h>
+#include <challenge.h>
 #include <play2.h>
 #include <RecAchievement.h>
 #include <RecStory.h>
@@ -37,10 +38,13 @@ static void GameMain() {
 			next = title();
 			break;
 		case SCENE_MENU:
-		case SCENE_CHALLENGE: /* âºèàíu */
 			rec_bgm_system_g.SetMem(_T("song/keep_slow_life.culk"));
 			rec_bgm_system_g.Play(false, true, true);
 			next = RecMenuBase();
+			break;
+		case SCENE_CHALLENGE:
+			rec_bgm_system_g.Delete();
+			next = rec_challenge(ps);
 			break;
 		case SCENE_SELECT:
 			rec_bgm_system_g.Delete();
