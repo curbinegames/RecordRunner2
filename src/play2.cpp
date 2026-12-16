@@ -1706,6 +1706,7 @@ private:
 	int charahit = 0; /* ƒ‰ƒ“ƒi[‚ªƒm[ƒc‚ð’@‚¢‚½â‘ÎŽžŠÔ */
 	int position = 0;
 	dxcur_divpic_c pic;
+	double pic_scale = 1.0;
 
 public:
 	rec_play_runner_c(void) {
@@ -1741,10 +1742,10 @@ public:
 		}
 
 		if (turn) {
-			camera.drawpicTurn(x - offsetX +  30, y, this->pic.handle(picID));
+			camera.drawpicDeformationRad(x - offsetX + 110, y + 80, this->pic_scale, 0, this->pic.handle(picID), true);
 		}
 		else {
-			camera.drawpic(    x + offsetX - 160, y, this->pic.handle(picID));
+			camera.drawpicDeformationRad(x + offsetX -  80, y + 80, this->pic_scale, 0, this->pic.handle(picID), false);
 		}
 	}
 
