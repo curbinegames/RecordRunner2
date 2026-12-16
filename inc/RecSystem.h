@@ -189,8 +189,8 @@ private:
 
 	const std::vector<rec_system_langstr_c> str_select = {
 		rec_system_langstr_c{
-			_T("Enterキー: 決定, BackSpaceキー: 戻る"),
-			_T("Enter key: start, BackSpace key: back to menu")
+			_T("Enterキー: 決定, BackSpaceキー: 戻る, ESCキー: メニューに戻る"),
+			_T("Enter key: start, BackSpace key: back to menu, ESC key: back to menu")
 		},
 		rec_system_langstr_c{
 			_T("上下キー: 曲選択, 左右キー: 難易度選択"),

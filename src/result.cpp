@@ -233,7 +233,7 @@ public:
 	void set_pic(rec_score_rate_t rank) {
 		switch (rank) {
 		case REC_SCORE_RATE_EX:
-			this->pic.reload(L"picture/result/rankEX.png");
+			this->pic.reload(L"picture/result/rankRC.png");
 			break;
 		case REC_SCORE_RATE_S:
 			this->pic.reload(L"picture/result/rankS.png");

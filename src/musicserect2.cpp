@@ -1,8 +1,8 @@
 /**
  * やりたいこと
- * フォルダー機能
  * リロード中の背景
  * マウス選択機能の復活
+ * スペルミスを直す serect -> select
  */
 
 #if 1 /* include */
@@ -786,7 +786,7 @@ static void RecSerectSetToPlay(rec_to_play_set_t &toPlay, const rec_select_comma
 
 #endif /* sub action */
 
-#if 1 /* ui class */
+#pragma region ui class
 
 static class rec_serect_backpic_c {
 private:
@@ -889,7 +889,7 @@ private:
 		dxcur_pic_c(L"picture/select/MarkP.png")
 	};
 	dxcur_pic_c rankP[6] = {
-		dxcur_pic_c(L"picture/select/MiniEX.png"),
+		dxcur_pic_c(L"picture/select/MiniRC.png"),
 		dxcur_pic_c(L"picture/select/MiniS.png"),
 		dxcur_pic_c(L"picture/select/MiniA.png"),
 		dxcur_pic_c(L"picture/select/MiniB.png"),
@@ -1125,19 +1125,77 @@ public:
 	}
 };
 
+static class rec_select_difbar_c {
+private:
+	dxcur_pic_c pic[6] = {
+		dxcur_pic_c(_T("picture/difauto.png")),
+		dxcur_pic_c(_T("picture/difeasy.png")),
+		dxcur_pic_c(_T("picture/difnormal.png")),
+		dxcur_pic_c(_T("picture/difhard.png")),
+		dxcur_pic_c(_T("picture/difanother.png")),
+		dxcur_pic_c(_T("picture/difanother.png"))
+	};
+	tstring now_4th_name = _T("NULL");
+	DxTime_t XstartC = 0;
+	int LR = REC_SELECT_VECT_LEFT;
+	rec_dif_t bef_dif = REC_DIF_EASY;
+	rec_dif_t now_dif = REC_DIF_EASY;
+
+public:
+	rec_select_difbar_c(void) = default;
+	~rec_select_difbar_c() = default;
+	rec_select_difbar_c(const rec_select_difbar_c &obj) = delete;
+	rec_select_difbar_c &operator=(const rec_select_difbar_c &obj) = delete;
+	rec_select_difbar_c(rec_select_difbar_c &&obj) noexcept = delete;
+	rec_select_difbar_c &operator=(rec_select_difbar_c &&obj) noexcept = delete;
+
+public:
+	void ReloadDif4th(const tstring &difpath) {
+		if (strands(this->now_4th_name.c_str(), difpath.c_str()) == 1) { return; }
+
+		DeleteGraph(this->pic[4].handle());
+		DeleteGraph(this->pic[5].handle());
+
+		this->pic[4].reload(difpath);
+		if (!this->pic[4].IsValid()) {
+			this->pic[4].reload(_T("picture/difanother.png"));
+			this->pic[5] = this->pic[4];
+			this->now_4th_name = _T("picture/difanother.png");
+		}
+		else {
+			this->pic[5] = this->pic[4];
+			this->now_4th_name = difpath;
+		}
+	}
+
+	void draw(int baseX, int baseY) const {
+		int XmoveC = maxs_2(-1 * (GetNowCount() - this->XstartC) + MUSE_FADTM, 0);
+
+		if (this->LR == REC_SELECT_VECT_LEFT) {
+			XmoveC = pals(0, 640, MUSE_FADTM, 460, XmoveC);
+			DrawGraphAnchor(baseX, baseY, this->pic[now_dif].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
+			DrawGraphAnchor(baseX + XmoveC - 461, baseY, this->pic[bef_dif].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
+		}
+		else if (this->LR == REC_SELECT_VECT_RIGHT) {
+			XmoveC = pals(0, 460, MUSE_FADTM, 640, XmoveC);
+			DrawGraphAnchor(baseX, baseY, this->pic[bef_dif].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
+			DrawGraphAnchor(baseX + XmoveC - 461, baseY, this->pic[now_dif].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
+		}
+	}
+
+	void SetDif(rec_dif_t dif) {
+		if (this->now_dif == dif) { return; }
+		if (this->now_dif < dif) { this->LR = REC_SELECT_VECT_RIGHT; }
+		else { this->LR = REC_SELECT_VECT_LEFT; }
+		this->bef_dif = this->now_dif;
+		this->now_dif = dif;
+		this->XstartC = GetNowCount();
+	}
+};
+
 static class rec_serect_detail_c {
 private:
-	int LR = REC_SELECT_VECT_LEFT;
-	int XstartC = -MUSE_FADTM;
-	tstring viewingDifBar = { L"NULL" };
-	dxcur_pic_c difbar[6] = {
-		dxcur_pic_c(L"picture/difauto.png"),
-		dxcur_pic_c(L"picture/difeasy.png"),
-		dxcur_pic_c(L"picture/difnormal.png"),
-		dxcur_pic_c(L"picture/difhard.png"),
-		dxcur_pic_c(L"picture/difanother.png"),
-		dxcur_pic_c(L"picture/difanother.png")
-	};
+	rec_select_difbar_c difbar;
 	dxcur_pic_c detail = dxcur_pic_c(_T("picture/select/detail.png"));
 	dxcur_pic_c mpalNamePic = dxcur_pic_c(_T("picture/select/mpalName.png"));
 	struct {
@@ -1172,22 +1230,7 @@ private:
 		}
 	}
 
-	void DrawDifBar(int baseX, int baseY, int dif) const {
-		int XmoveC = maxs_2(-1 * (GetNowCount() - this->XstartC) + MUSE_FADTM, 0);
-
-		if (this->LR == REC_SELECT_VECT_LEFT) {
-			XmoveC = pals(0, 640, MUSE_FADTM, 460, XmoveC);
-			DrawGraphAnchor(baseX, baseY, this->difbar[dif].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
-			DrawGraphAnchor(baseX + XmoveC - 461, baseY, this->difbar[dif + 1].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
-		}
-		else if (this->LR == REC_SELECT_VECT_RIGHT) {
-			XmoveC = pals(0, 460, MUSE_FADTM, 640, XmoveC);
-			DrawGraphAnchor(baseX, baseY, this->difbar[dif - 1].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
-			DrawGraphAnchor(baseX + XmoveC - 461, baseY, this->difbar[dif].handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
-		}
-	}
-
-	void DrawDifMpal(int baseX, int baseY, const rec_ddif_pal_t *mpal, int dif) const {
+	void DrawDifMpal(int baseX, int baseY, const rec_ddif_pal_t *mpal) const {
 		const int thick = 8;
 		const DxColor_t color[8] = {
 			/*        赤,  緑,  青   */
@@ -1237,7 +1280,7 @@ private:
 #endif
 	}
 
-	void DrawDetail(int baseX, int baseY, const MUSIC_BOX_2 &songdata, int dif) const {
+	void DrawDetail(int baseX, int baseY, const MUSIC_BOX_2 &songdata) const {
 		const TCHAR starChar[2][2] = { _T("★"),_T("☆")};
 		DrawGraphAnchor(baseX, baseY, this->detail.handle(), DXDRAW_ANCHOR_BOTTOM_RIGHT);
 		DrawFormatStringToHandleAnchor(baseX - 330, baseY - 170, COLOR_BLACK, SmallFontData,
@@ -1257,35 +1300,19 @@ private:
 	}
 
 public:
-	void SlideDif(int vect) {
-		this->LR = vect;
-		this->XstartC = GetNowCount();
+	void SetDif(rec_dif_t dif) {
+		this->difbar.SetDif(dif);
 	}
 
-	void FetchDifPic(const tstring &difpath) {
-		if (strands(this->viewingDifBar.c_str(), difpath.c_str()) == 1) { return; }
-
-		DeleteGraph(this->difbar[4].handle());
-		DeleteGraph(this->difbar[5].handle());
-
-		this->difbar[4].reload(difpath);
-		if (this->difbar[4].handle() == -1) {
-			DeleteGraph(this->difbar[4].handle());
-			this->difbar[4].reload(L"picture/difanother.png");
-			this->difbar[5] = this->difbar[4];
-			this->viewingDifBar = _T("NULL");
-		}
-		else {
-			this->difbar[5] = this->difbar[4];
-			this->viewingDifBar = difpath;
-		}
+	void ReloadDif4th(const tstring &difpath) {
+		this->difbar.ReloadDif4th(difpath);
 	}
 
 	void DrawDetailAll(int baseX, int baseY, const MUSIC_BOX_2 &songdata, int dif) const {
-		this->DrawDifMark(baseX - 100, baseY - 365,  songdata,      dif);
-		this->DrawDifBar( baseX -  15, baseY - 320,                 dif);
-		this->DrawDifMpal(baseX -  20, baseY - 186, &songdata.mpal, dif);
-		this->DrawDetail( baseX      , baseY      ,  songdata,      dif);
+		this->DrawDifMark(baseX - 100, baseY - 365,  songdata, dif);
+		this->difbar.draw(baseX -  15, baseY - 320                );
+		this->DrawDifMpal(baseX -  20, baseY - 186, &songdata.mpal);
+		this->DrawDetail( baseX      , baseY      ,  songdata     );
 	}
 
 	void DrawDetailMinimal(int baseX, int baseY, int dif) const {
@@ -1347,13 +1374,12 @@ public:
 	rec_serect_snd_c snd;
 	rec_se_system_c folderSnd = rec_se_system_c(_T("sound/folderSel.wav"));
 
-	rec_serect_ui_c() {}
-
-	~rec_serect_ui_c() {}
+	rec_serect_ui_c() = default;
+	~rec_serect_ui_c() = default;
 
 	void InitUi(const MUSIC_BOX_2 &songdata, int dif) {
 		this->jacket.UpdateJacket(songdata.jacketPath);
-		this->detail.FetchDifPic(songdata.difP);
+		this->detail.ReloadDif4th(songdata.difP);
 		this->previewSnd.UpdateSnd(songdata, dif);
 		this->previewSnd.StartSnd();
 	}
@@ -1368,7 +1394,7 @@ public:
 
 	void UpdateUD(const MUSIC_BOX_2 &songdata, int vect, int cmd_folder) {
 		if (cmd_folder == 1) {
-			this->detail.FetchDifPic(songdata.difP);
+			this->detail.ReloadDif4th(songdata.difP);
 		}
 		this->musicbar.SlideBar(vect);
 		this->disk.SlideDisk(vect);
@@ -1376,11 +1402,11 @@ public:
 	}
 
 	void UpdateLR(songdata_set_t &songdata, int *cmd, int dif, int vect, int cmd_folder, int cmd_folderNo) {
-		this->detail.SlideDif(vect);
 		if (cmd_folder == 1) {
-			this->detail.FetchDifPic(songdata[*cmd].difP);
+			this->detail.ReloadDif4th(songdata[*cmd].difP);
 		}
 		SortSongWithSave(songdata, dif, *cmd, cmd_folderNo);
+		this->detail.SetDif(songdata[*cmd].LvType);
 		if (songdata.sizeSort() == 0) {
 			MUSIC_BOX_2 buf;
 			this->Update4th(buf.jacketPath, cmd_folder);
@@ -1392,16 +1418,15 @@ public:
 
 	void UpdateInFolder(songdata_set_t &songdata, int *cmd, int dif, int vect, int cmd_folder, int cmd_folderNo) {
 		if (cmd_folder == 1) {
-			if (songdata.sizeSort() == 0) {
-				this->detail.FetchDifPic(_T("NULL"));
-			}
-			else {
-				this->detail.FetchDifPic(songdata[*cmd].difP);
+			if (songdata.sizeSort() != 0) {
+				this->detail.ReloadDif4th(songdata[*cmd].difP);
 			}
 		}
 		this->folderSnd.reserveSound();
 		this->folderSnd.playSound();
-		this->detail.SlideDif(vect);
+		if (songdata.sizeSort() != 0) {
+			this->detail.SetDif(songdata[*cmd].LvType);
+		}
 		SortSongWithSave(songdata, dif, *cmd, cmd_folderNo);
 		if (songdata.sizeSort() == 0) {
 			MUSIC_BOX_2 buf;
@@ -1441,7 +1466,8 @@ public:
 	}
 };
 
-#endif /* ui class */
+#pragma endregion
+/* ui class */
 
 #if 1 /* after class action */
 
@@ -1538,6 +1564,7 @@ static void RecSerectKeyActAll(now_scene_t &next, rec_to_play_set_t &toPlay,
 		}
 		else {
 			// 選択できる曲であるかどうか (Lvが0以上であるかで判定)
+			if (songdata.sizeSort() == 0) { break; }
 			if (songdata[cmd.music].level < 0) { break; }
 			RecSerectSetToPlay(toPlay, cmd, songdata);
 			next = SCENE_MUSIC;
@@ -1602,7 +1629,13 @@ static now_scene_t musicselect2(rec_to_play_set_t &toPlay) {
 	cmd.music = betweens(0, cmd.music, s_folder_list.size() - 1);
 	cmd.dif = betweens(0, cmd.dif, 4);
 	SortSong(songdata, cmd.dif, cmd.folderNo);
-	uiClass.InitUi(songdata[cmd.music], cmd.dif);
+	if (songdata.sizeSort() == 0) {
+		MUSIC_BOX_2 buf;
+		uiClass.InitUi(buf, cmd.dif);
+	}
+	else {
+		uiClass.InitUi(songdata[cmd.music], cmd.dif);
+	}
 	GetMouseWheelRotVol();
 	while (GetMouseInputLog2(NULL, NULL, NULL, NULL, true) == 0) {}
 	uiClass.cutin.SetIo(CUT_FRAG_OUT);
