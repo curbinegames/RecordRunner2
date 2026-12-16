@@ -1695,32 +1695,70 @@ public:
 };
 
 static class rec_play_runner_c {
-#define DIV_X 6
-#define DIV_Y 6
-#define PIC_NUM (DIV_X * DIV_Y)
-#define PIC_SIZE_X 160
-#define PIC_SIZE_Y 160
+private:
+	int hitpose  = 0; /* ヒットエフェクトの番号 */
+	int charahit = 0; /* ランナーがノーツを叩いた絶対時間 */
+	int position = 0; /* ランナーの位置 */
+	struct {
+		dxcur_divpic_c fly;
+		dxcur_divpic_c run;
+		dxcur_divpic_c swim;
+		std::vector<dxcur_divpic_c> hit;
+	} pic;
+	double pic_scale = 1 / 3.0;
 
 private:
-	int hitpose  = 0;
-	int charahit = 0; /* ランナーがノーツを叩いた絶対時間 */
-	int position = 0;
-	dxcur_divpic_c pic;
-	double pic_scale = 1.0;
+	int get_handle_old(int oldID) const {
+		if (IS_BETWEEN(0, oldID, 5)) {
+			return this->pic.fly.handle(oldID);
+		}
+		if (IS_BETWEEN(6, oldID, 11)) {
+			return this->pic.run.handle(oldID - 6);
+		}
+		if (IS_BETWEEN(12, oldID, 17)) {
+			return this->pic.swim.handle(oldID - 12);
+		}
+		if (!this->pic.hit.empty()) {
+			if (IS_BETWEEN(24, oldID, 29)) {
+				return this->pic.hit[0].handle(oldID - 24);
+			}
+			if (IS_BETWEEN(30, oldID, 36)) {
+				return this->pic.hit[1].handle(oldID - 30);
+			}
+		}
+	}
 
 public:
 	rec_play_runner_c(void) {
+		tstring folderPath = _T("picture/runner/");
+		dxcur_divpic_c bufpic;
 		switch (optiondata.chara) {
 		case 0:
-			this->pic.reload(_T("picture/Picker.png"), PIC_NUM, DIV_X, DIV_Y, PIC_SIZE_X, PIC_SIZE_Y);
+			folderPath += _T("picker/");
 			break;
 		case 1:
-			this->pic.reload(_T("picture/Gator.png") , PIC_NUM, DIV_X, DIV_Y, PIC_SIZE_X, PIC_SIZE_Y);
+			folderPath += _T("gator/");
 			break;
 		case 2:
-			this->pic.reload(_T("picture/Taylor.png"), PIC_NUM, DIV_X, DIV_Y, PIC_SIZE_X, PIC_SIZE_Y);
+			folderPath += _T("taylor/");
 			break;
 		}
+		this->pic.run.reload(folderPath + _T("run.png") , 6, 3, 2);
+		this->pic.fly.reload(folderPath + _T("fly.png") , 6, 3, 2);
+		if (!this->pic.fly.IsValid()) {
+			this->pic.fly.reload(folderPath + _T("run.png"), 6, 3, 2);
+		}
+		this->pic.swim.reload(folderPath + _T("swim.png"), 6, 3, 2);
+		if (!this->pic.swim.IsValid()) {
+			this->pic.swim.reload(folderPath + _T("run.png"), 6, 3, 2);
+		}
+
+		this->pic.hit.push_back(dxcur_divpic_c(folderPath + _T("hit1.png"), 6, 3, 2));
+		if (!this->pic.hit.back().IsValid()) { this->pic.hit.pop_back(); }
+		this->pic.hit.push_back(dxcur_divpic_c(folderPath + _T("hit2.png"), 6, 3, 2));
+		if (!this->pic.hit.back().IsValid()) { this->pic.hit.pop_back(); }
+		this->pic.hit.push_back(dxcur_divpic_c(folderPath + _T("hit3.png"), 6, 3, 2));
+		if (!this->pic.hit.back().IsValid()) { this->pic.hit.pop_back(); }
 	}
 
 	void draw(
@@ -1742,10 +1780,10 @@ public:
 		}
 
 		if (turn) {
-			camera.drawpicDeformationRad(x - offsetX + 110, y + 80, this->pic_scale, 0, this->pic.handle(picID), true);
+			camera.drawpicDeformationRad(x - offsetX + 110, y + 80, this->pic_scale, 0, this->get_handle_old(picID), true );
 		}
 		else {
-			camera.drawpicDeformationRad(x + offsetX -  80, y + 80, this->pic_scale, 0, this->pic.handle(picID), false);
+			camera.drawpicDeformationRad(x + offsetX -  80, y + 80, this->pic_scale, 0, this->get_handle_old(picID), false);
 		}
 	}
 
@@ -1772,12 +1810,6 @@ public:
 	bool is_hitting(void) const {
 		return 750 + charahit < GetNowCount();
 	}
-
-#undef DIV_X
-#undef DIV_Y
-#undef PIC_NUM
-#undef PIC_SIZE_X
-#undef PIC_SIZE_Y
 };
 
 static class rec_play_runner_field_c {
