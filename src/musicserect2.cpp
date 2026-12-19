@@ -37,22 +37,6 @@
 
 #endif /* include */
 
-#if 1 /* define */
-
-#define PackNumLim 16
-
-#define MUSE_FADTM 250
-#define MUSE_KEYTM 500
-
-#define REC_SELECT_VECT_UP    -1
-#define REC_SELECT_VECT_DOWN   1
-#define REC_SELECT_VECT_LEFT   1
-#define REC_SELECT_VECT_RIGHT -1
-
-#define REC_SELECT_DEFAULT_SAMPLE_RATE 44100
-
-#endif /* define */
-
 typedef enum rec_select_key_e {
 	REC_SELECT_KEY_NONE   = 0,
 	REC_SELECT_KEY_RETURN = 1,

@@ -38,22 +38,6 @@
 
 #endif /* include */
 
-#if 1 /* define */
-
-#define PackNumLim 16
-
-#define MUSE_FADTM 250
-#define MUSE_KEYTM 500
-
-#define REC_SELECT_VECT_UP    -1
-#define REC_SELECT_VECT_DOWN   1
-#define REC_SELECT_VECT_LEFT   1
-#define REC_SELECT_VECT_RIGHT -1
-
-#define REC_SELECT_DEFAULT_SAMPLE_RATE 44100
-
-#endif /* define */
-
 typedef enum rec_select_key_e {
 	REC_SELECT_KEY_NONE   = 0,
 	REC_SELECT_KEY_RETURN = 1,
@@ -96,7 +80,7 @@ typedef struct rec_select_command_s {
 	int folderNo = 0; /* 選択中のフォルダ */
 } rec_select_command_st;
 
-class rec_select_musiclist_c {
+class rec_chall_musiclist_c {
 private:
 	std::vector<MUSIC_BOX_2> data;
 
@@ -220,7 +204,7 @@ public: /* 初期化系 */
 	 * @brief recordフォルダ内のサブフォルダを取得し、各サブフォルダ内のlist.txtを読み込む。
 	 * list.txtの内容はsongdataに格納される。取得に失敗した場合は何もせずに終了する。
 	 */
-	rec_select_musiclist_c(void) {
+	rec_chall_musiclist_c(void) {
 		int packNum = 0;
 		int musicNo = 0;
 		std::vector<tstring> packlist;
@@ -248,9 +232,9 @@ public: /* 番地検索系 */
 	}
 };
 
-class rec_serect_music_set_c {
+class rec_chall_music_set_c {
 public:
-	rec_select_musiclist_c detail;
+	rec_chall_musiclist_c detail;
 	std::vector<uint> sort;
 	rec_select_sorttype_ec sortMode = rec_select_sorttype_ec::DEFAULT;
 	bool (*last_used_filter_func)(const MUSIC_BOX_2 &detail, int view_dif) = nullptr;
@@ -382,7 +366,7 @@ public: /* 番地検索系 */
 		return this->sort.size();
 	}
 };
-typedef rec_serect_music_set_c songdata_set_t;
+typedef rec_chall_music_set_c songdata_set_t;
 
 #pragma region music filter
 
@@ -706,20 +690,20 @@ static void RecSerectSetToPlay(rec_to_play_set_t &toPlay, const rec_select_comma
 
 #if 1 /* ui class */
 
-static class rec_serect_backpic_c {
+static class rec_chall_backpic_c {
 private:
 	dxcur_pic_c back = dxcur_pic_c(_T("picture/select/CHback.png"));
 	int backpos = 0;
 
 public:
-	inline void DrawBackPic(void) {
-		this->backpos = (this->backpos - 2) % 640; /* TODO: 別関数にできる */
+	void DrawBackPic(void) {
+		this->backpos = (this->backpos - 2) % 640;
 		RecRescaleDrawGraph(this->backpos, 0, this->back.handle(), TRUE);
 		RecRescaleDrawGraph(this->backpos + 640, 0, this->back.handle(), TRUE);
 	}
 };
 
-static class rec_serect_preview_sound_c {
+static class rec_chall_preview_sound_c {
 private:
 	int preSC = 0;
 	int SongPrePat = 0;
@@ -785,7 +769,7 @@ public:
 	}
 };
 
-static class rec_serect_musicbar_c {
+static class rec_chall_musicbar_c {
 private:
 #define VIEW_COUNT 9
 
@@ -941,7 +925,7 @@ public:
 #undef VIEW_COUNT
 };
 
-static class rec_serect_disk_c {
+static class rec_chall_disk_c {
 private:
 	int Lv = 1;
 	int UD = REC_SELECT_VECT_DOWN;
@@ -987,7 +971,7 @@ private:
 	}
 
 public:
-	rec_serect_disk_c() {
+	rec_chall_disk_c() {
 		rec_save_charaplay_t buf;
 		RecSaveReadCharaPlay(&buf);
 
@@ -1043,7 +1027,7 @@ public:
 	}
 };
 
-static class rec_serect_detail_c {
+static class rec_chall_detail_c {
 private:
 	int LR = REC_SELECT_VECT_LEFT;
 	int XstartC = -MUSE_FADTM;
@@ -1212,7 +1196,7 @@ public:
 	}
 };
 
-static class rec_serect_jacket_c {
+static class rec_chall_jacket_c {
 private:
 	dxcur_pic_c jacketpic = dxcur_pic_c(_T("picture/NULL jucket.png"));
 	tstring viewingjacket = { L"picture/NULL jucket.png" };
@@ -1235,12 +1219,12 @@ public:
 	}
 };
 
-static class rec_serect_snd_c {
+static class rec_chall_snd_c {
 private:
 	dxcur_snd_c sound;
 
 public:
-	rec_serect_snd_c() {
+	rec_chall_snd_c() {
 		this->sound.SetSound(_T("sound/arrow.wav"));
 		this->sound.SetVolume(optiondata.SEvolume * 255 / 10);
 	}
@@ -1250,24 +1234,24 @@ public:
 	}
 };
 
-static class rec_serect_ui_c {
+static class rec_chall_ui_c {
 private:
 
 public:
-	rec_serect_backpic_c backpic;
-	rec_serect_jacket_c jacket;
-	rec_serect_musicbar_c musicbar;
-	rec_serect_disk_c disk;
-	rec_serect_detail_c detail;
+	rec_chall_backpic_c backpic;
+	rec_chall_jacket_c jacket;
+	rec_chall_musicbar_c musicbar;
+	rec_chall_disk_c disk;
+	rec_chall_detail_c detail;
 	rec_helpbar_c help;
 	rec_cutin_c cutin;
-	rec_serect_preview_sound_c previewSnd;
-	rec_serect_snd_c snd;
+	rec_chall_preview_sound_c previewSnd;
+	rec_chall_snd_c snd;
 	rec_se_system_c folderSnd = rec_se_system_c(_T("sound/folderSel.wav"));
 
-	rec_serect_ui_c() {}
+	rec_chall_ui_c() {}
 
-	~rec_serect_ui_c() {}
+	~rec_chall_ui_c() {}
 
 	void InitUi(const MUSIC_BOX_2 &songdata, int dif) {
 		this->jacket.UpdateJacket(songdata.jacketPath);
@@ -1364,7 +1348,7 @@ public:
 #if 1 /* after class action */
 
 static void RecSerectKeyActLR(rec_select_command_st &cmd, int vect,
-	rec_serect_ui_c &uiClass, songdata_set_t &songdata)
+	rec_chall_ui_c &uiClass, songdata_set_t &songdata)
 {
 	if (s_folder_list[cmd.folderNo].dif_select == false) { return; }
 	if (cmd.folder == 0) { return; }
@@ -1393,7 +1377,7 @@ static void RecSerectKeyActLR(rec_select_command_st &cmd, int vect,
 }
 
 static void RecSerectKeyActUD(rec_select_command_st &cmd, int vect,
-	rec_serect_ui_c &uiClass, songdata_set_t &songdata)
+	rec_chall_ui_c &uiClass, songdata_set_t &songdata)
 {
 	size_t list_size = 0;
 	if (cmd.folder == 1 && songdata.sizeSort() == 0) { return; }
@@ -1436,7 +1420,7 @@ static void RecSerectKeyActUD(rec_select_command_st &cmd, int vect,
 }
 
 static void RecSerectKeyActAll(now_scene_t &next, rec_to_play_set_t &toPlay,
-	rec_select_command_st &cmd, rec_serect_ui_c &uiClass, songdata_set_t &songdata)
+	rec_select_command_st &cmd, rec_chall_ui_c &uiClass, songdata_set_t &songdata)
 {
 	rec_select_key_et key = REC_SELECT_KEY_NONE;
 
@@ -1507,7 +1491,7 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 	songdata_set_t songdata;
 
 	/* class */
-	rec_serect_ui_c uiClass;
+	rec_chall_ui_c uiClass;
 
 	cmd.music = betweens(0, cmd.music, s_folder_list.size() - 1);
 	cmd.dif = betweens(0, cmd.dif, 4);
