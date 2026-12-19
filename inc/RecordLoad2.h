@@ -1,11 +1,12 @@
 #pragma once
 
 #include <stdcur.h>
+#include <RecSystem.h>
 
 typedef struct rec_mapenc_basedata_s {
     int note_offset = 0;
     int level = -1;
-    int preview[2] = { 44100 * 10, 44100 * 60 };
+    int preview[2] = { REC_DEFAULT_MUSIC_SAMPLE_RATE * 10, REC_DEFAULT_MUSIC_SAMPLE_RATE * 60 };
     double bpm = 120;
     rec_system_langstr_c music_name;
     rec_system_langstr_c artist_name;

@@ -850,7 +850,7 @@ static void RecPlayActSubKey(
 			(StopFrag) *= -1;
 			if (StopFrag == 1) { rec_bgm_system_g.Stop(); }
 			else {
-				rec_bgm_system_g.SetCurrentPosition((int)((double)recfp.time.now / 1000.0 * 44100.0));
+				rec_bgm_system_g.SetCurrentPosition((int)((double)recfp.time.now / 1000.0 * REC_DEFAULT_MUSIC_SAMPLE_RATE));
 				rec_bgm_system_g.Play(true, false, false);
 			}
 			break;
@@ -2517,7 +2517,14 @@ now_scene_t play3(const rec_to_play_set_t &ps) {
 	rec_to_result_st toResult;
 
 	status = RecGetMusicMapRrsPath(mapPath, ps.packNo, ps.musicNo, (rec_dif_t)ps.dif);
-	if (status != REC_ERROR_NONE) { return SCENE_SELECT; }
+	if (status != REC_ERROR_NONE) {
+		if (ps.isChallenge) {
+			return SCENE_CHALLENGE;
+		}
+		else {
+			return SCENE_SELECT;
+		}
+	}
 
 	if (RecPlayMakeRssCheck(mapPath, ps.shift)) {
 		RecordLoad2(ps.packNo, ps.musicNo, ps.dif);
@@ -2527,5 +2534,11 @@ now_scene_t play3(const rec_to_play_set_t &ps) {
 	ret = RecPlayMain(toResult, ps, mapPath);
 
 	if (ret != SCENE_RESULT) { return ret; }
-	else { return result(toResult, ps); }
+	else {
+		ret = result(toResult, ps);
+		if ((ret == SCENE_SELECT) && ps.isChallenge) {
+			ret = SCENE_CHALLENGE;
+		}
+	}
+	return ret;
 }

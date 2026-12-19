@@ -135,6 +135,7 @@ typedef struct rec_to_play_set_s {
 	int dif = 0;
 	int shift = 0;
 	int autoFg = 0;
+	bool isChallenge = false;
 } rec_to_play_set_t;
 
 typedef struct rec_system_s {
