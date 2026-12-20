@@ -579,15 +579,18 @@ public:
 
 	void UpdateLR(songdata_set_t &songdata, int *cmd, int dif, int vect, int cmd_folder, int cmd_folderNo) {
 		if (cmd_folder == 1) {
-			this->detail.ReloadDif4th(songdata[*cmd].difP);
+			if (songdata.sizeSort() != 0) {
+				this->detail.ReloadDif4th(songdata[*cmd].difP);
+			}
 		}
 		SortSongWithSave(songdata, dif, *cmd, cmd_folderNo);
-		this->detail.SetDif(songdata[*cmd].LvType);
 		if (songdata.sizeSort() == 0) {
 			MUSIC_BOX_2 buf;
+			this->detail.SetDif((rec_dif_t)dif);
 			this->Update4th(buf.jacketPath, cmd_folder);
 		}
 		else {
+			this->detail.SetDif(songdata[*cmd].LvType);
 			this->Update4th(songdata[*cmd].jacketPath, cmd_folder);
 		}
 	}
