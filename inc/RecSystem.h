@@ -168,6 +168,7 @@ enum class rec_helpbar_type_ec {
 	NONE,
 	MENU,
 	SELECT,
+	CHALLENGE,
 	COLLECT,
 	COLLECT_ITEM,
 	COLLECT_STORY,
@@ -203,6 +204,17 @@ private:
 		}
 	};
 
+	const std::vector<rec_system_langstr_c> str_challenge = {
+		rec_system_langstr_c{
+			_T("Enterキー: 決定, ESCキー: メニューに戻る"),
+			_T("Enter key: start, ESC key: back to menu")
+		},
+		rec_system_langstr_c{
+			_T("上下キー: 曲選択"),
+			_T("↑↓key: music select")
+		}
+	};
+	
 	const std::vector<rec_system_langstr_c> str_collect = {
 		rec_system_langstr_c{
 			_T("左右キー:選択   Enterキー:決定   BackSpaceキー:戻る"),

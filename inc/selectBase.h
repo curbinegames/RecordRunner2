@@ -136,6 +136,8 @@ public: /* i‚è‚İŒn */
 
 public: /* ƒ`ƒƒƒŒƒ“ƒW—pi‚è‚İ */
 	void SearchChallenge(int max_level);
+	void SetChallengeList(const std::array<size_t, 13> &list);
+	void GetChallengeList(std::array<size_t, 13> &list);
 
 public: /* ”Ô’nŒŸõŒn */
 	const MUSIC_BOX_2& operator[](size_t n) const;

@@ -265,7 +265,7 @@ public:
 			this->previewSnd.CheckTime();
 			this->previewSnd.CheckSnd(songdata[cmd.music], cmd.dif);
 		}
-		this->help.DrawHelp(rec_helpbar_type_ec::SELECT);
+		this->help.DrawHelp(rec_helpbar_type_ec::CHALLENGE);
 		this->cutin.DrawCut();
 	}
 };
@@ -302,6 +302,20 @@ static void RecSerectKeyActUD(rec_select_command_st &cmd, int vect,
 	return;
 }
 
+static void RecChallSetToPlay(rec_to_play_set_t &toPlay, const rec_select_command_st &cmd,
+	const songdata_set_t &songdata)
+{
+	if (CheckHitKey(KEY_INPUT_LSHIFT) == 1 || CheckHitKey(KEY_INPUT_RSHIFT) == 1) {
+		toPlay.shift = 1;
+	}
+	else { toPlay.shift = 0; }
+	toPlay.autoFg  = 0;
+	toPlay.packNo  = songdata[cmd.music].packNo;
+	toPlay.musicNo = songdata[cmd.music].musicNo;
+	toPlay.dif     = songdata[cmd.music].LvType;
+	return;
+}
+
 static void RecSerectKeyActAll(now_scene_t &next, rec_to_play_set_t &toPlay,
 	rec_select_command_st &cmd, rec_chall_ui_c &uiClass, songdata_set_t &songdata)
 {
@@ -316,7 +330,7 @@ static void RecSerectKeyActAll(now_scene_t &next, rec_to_play_set_t &toPlay,
 	case REC_SELECT_KEY_RETURN:
 		// ëIëÇ≈Ç´ÇÈã»Ç≈Ç†ÇÈÇ©Ç«Ç§Ç© (LvÇ™0à»è„Ç≈Ç†ÇÈÇ©Ç≈îªíË)
 		if (songdata[cmd.music].level < 0) { break; }
-		RecSerectSetToPlay(toPlay, cmd, songdata);
+		RecChallSetToPlay(toPlay, cmd, songdata);
 		next = SCENE_MUSIC;
 		uiClass.cutin.SetCutTipFg(CUTIN_TIPS_SONG);
 		uiClass.cutin.SetCutSong(songdata[cmd.music].musicName.get_str(),
@@ -328,10 +342,6 @@ static void RecSerectKeyActAll(now_scene_t &next, rec_to_play_set_t &toPlay,
 		break;
 	case REC_SELECT_KEY_DOWN:
 		RecSerectKeyActUD(cmd, REC_SELECT_VECT_DOWN,  uiClass, songdata);
-		break;
-	case REC_SELECT_KEY_SORT:
-		++songdata.sortMode;
-		SortSongWithSave(songdata, cmd.dif, cmd.music);
 		break;
 	case REC_SELECT_KEY_ESC:
 		next = SCENE_MENU;
@@ -359,20 +369,28 @@ void RecChallReadData(rec_chall_savedata_st &dest) {
 			fread(&dest.now_score[i].score,    sizeof(int),       1, fp);
 		}
 		fread(&dest.best_score, sizeof(int), 1, fp);
+		for (size_t i = 0; i < dest.list.size(); i++) {
+			fread(&dest.list[i], sizeof(size_t), 1, fp);
+		}
+		fclose(fp);
 	}
 }
 
-void RecChallWriteData(const rec_chall_savedata_st &dest) {
+void RecChallWriteData(const rec_chall_savedata_st &src) {
 	FILE *fp;
 	_wfopen_s(&fp, L"save/Chall.dat", L"wb");
 	if (fp != nullptr) {
-		for (size_t i = 0; i < dest.now_score.size(); i++) {
-			WriteFileForTString(dest.now_score[i].music_name, fp);
-			fwrite(&dest.now_score[i].dif_type, sizeof(rec_dif_t), 1, fp);
-			fwrite(&dest.now_score[i].level,    sizeof(int),       1, fp);
-			fwrite(&dest.now_score[i].score,    sizeof(int),       1, fp);
+		for (size_t i = 0; i < src.now_score.size(); i++) {
+			WriteFileForTString(src.now_score[i].music_name, fp);
+			fwrite(&src.now_score[i].dif_type, sizeof(rec_dif_t), 1, fp);
+			fwrite(&src.now_score[i].level,    sizeof(int),       1, fp);
+			fwrite(&src.now_score[i].score,    sizeof(int),       1, fp);
 		}
-		fwrite(&dest.best_score, sizeof(int), 1, fp);
+		fwrite(&src.best_score, sizeof(int), 1, fp);
+		for (size_t i = 0; i < src.list.size(); i++) {
+			fwrite(&src.list[i], sizeof(size_t), 1, fp);
+		}
+		fclose(fp);
 	}
 }
 
@@ -383,16 +401,25 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 	/* typedef */
 	now_scene_t next = SCENE_EXIT;
 	songdata_set_t songdata;
+	rec_chall_savedata_st challdata;
 
 	/* class */
 	rec_chall_ui_c uiClass;
 
 	SortSong(songdata);
-	uiClass.InitUi(songdata[cmd.music], cmd.dif);
 	GetMouseWheelRotVol();
 	while (GetMouseInputLog2(NULL, NULL, NULL, NULL, true) == 0) {}
 	uiClass.cutin.SetIo(CUT_FRAG_OUT);
-	songdata.SearchChallenge(6);
+	RecChallReadData(challdata);
+	if (challdata.list[0] == 0 && challdata.list[12] == 0) {
+		songdata.SearchChallenge(6);
+		songdata.GetChallengeList(challdata.list);
+	}
+	else {
+		songdata.SetChallengeList(challdata.list);
+	}
+
+	uiClass.InitUi(songdata[cmd.music], cmd.dif);
 
 	while (1) {
 		ClearDrawScreen();
@@ -407,6 +434,8 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 		}
 		WaitTimer(WAIT_TIME_ON_GAMELOOP);
 	}
+
+	RecChallWriteData(challdata);
 
 	toPlay.isChallenge = true;
 

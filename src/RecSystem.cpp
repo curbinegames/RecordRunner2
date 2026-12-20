@@ -35,6 +35,9 @@ tstring rec_helpbar_c::GetStr(rec_helpbar_type_ec type) const {
 	case rec_helpbar_type_ec::SELECT:
 		str = cap(str_select);
 		break;
+	case rec_helpbar_type_ec::CHALLENGE:
+		str = cap(str_challenge);
+		break;
 	case rec_helpbar_type_ec::COLLECT:
 		str = cap(str_collect);
 		break;

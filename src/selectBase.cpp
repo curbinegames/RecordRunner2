@@ -1,4 +1,5 @@
 
+#include <array>
 #include <queue>
 #include <RecSystem.h>
 #include <RecSave.h>
@@ -273,6 +274,15 @@ void rec_serect_music_set_c::SearchChallenge(int max_level) {
             this->sort.push_back(index);
         }
     }
+}
+
+void rec_serect_music_set_c::SetChallengeList(const std::array<size_t, 13> &list) {
+    this->sort.clear();
+    for (size_t i = 0; i < list.size(); i++) { this->sort.push_back(list[i]); }
+}
+
+void rec_serect_music_set_c::GetChallengeList(std::array<size_t, 13> &list) {
+    for (size_t i = 0; i < list.size(); i++) { list[i] = this->sort[i]; }
 }
 
 const MUSIC_BOX_2& rec_serect_music_set_c::operator[](size_t n) const {
