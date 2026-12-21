@@ -2533,12 +2533,12 @@ now_scene_t play3(const rec_to_play_set_t &ps) {
 
 	ret = RecPlayMain(toResult, ps, mapPath);
 
-	if (ret != SCENE_RESULT) { return ret; }
-	else {
+	if (ret == SCENE_RESULT) {
 		ret = result(toResult, ps);
-		if ((ret == SCENE_SELECT) && ps.isChallenge) {
-			ret = SCENE_CHALLENGE;
-		}
+	}
+
+	if ((ret == SCENE_SELECT) && ps.isChallenge) {
+		ret = SCENE_CHALLENGE;
 	}
 	return ret;
 }

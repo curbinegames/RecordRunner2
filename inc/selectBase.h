@@ -194,7 +194,12 @@ private:
 	dxcur_pic_c disk = dxcur_pic_c(_T("picture/disk.png"));
 	dxcur_pic_c runner;
 	dxcur_pic_c rateBar;
+	dxcur_pic_c challBar{_T("picture/select/CHbar.png")};
 
+	int chall_round = 1;
+	int chall_score = 0;
+
+	void DrawChall(int baseX, int baseY);
 	void DrawNamePlate(int baseX, int baseY);
 	void DrawDisk(int baseX, int baseY);
 	void DrawSort(int baseX, int baseY, rec_select_sorttype_ec mode);
@@ -204,7 +209,9 @@ public:
 
 public:
 	void SlideDisk(int vect);
-	void DrawDiskSet(int baseX, int baseY, rec_select_sorttype_ec mode);
+	void DrawDiskSet(int baseX, int baseY, rec_select_sorttype_ec mode, bool chall = false);
+
+	void SetChallData(int round, int score);
 };
 
 class rec_select_difbar_c {

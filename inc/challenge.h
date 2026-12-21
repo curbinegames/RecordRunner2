@@ -12,7 +12,8 @@ typedef struct rec_chall_scoredata_s {
 
 typedef struct rec_chall_savedata_s {
 	std::array<rec_chall_scoredata_st, 4> now_score;
-	int best_score;
+	int now_stage = 1;
+	int best_score = 0;
 	std::array<size_t, 13> list{0};
 } rec_chall_savedata_st;
 

@@ -379,6 +379,29 @@ void rec_serect_preview_sound_c::SetPresc(int Ntime) {
 
 #pragma region rec_serect_disk_c
 
+void rec_serect_disk_c::DrawChall(int baseX, int baseY) {
+    DrawGraphAnchor(baseX, baseY, this->challBar.handle(), DXDRAW_ANCHOR_TOP_RIGHT);
+    tstring strbuf = _T("");
+    switch (this->chall_round) {
+    case 1:
+        strbuf = _T("1st section");
+        break;
+    case 2:
+        strbuf = _T("2nd section");
+        break;
+    case 3:
+        strbuf = _T("Final section");
+        break;
+    case 4:
+        strbuf = _T("Secret section");
+        break;
+    }
+    DrawFormatStringToHandleAnchor(baseX - 270, baseY + 12, COLOR_BLACK, SmallFontData,
+        DXDRAW_ANCHOR_TOP_RIGHT, _T("%s"), strbuf.c_str());
+    DrawFormatStringToHandleAnchor(baseX - 265, baseY + 37, COLOR_BLACK, SmallFontData,
+        DXDRAW_ANCHOR_TOP_RIGHT, L"score:%d", this->chall_score);
+}
+
 void rec_serect_disk_c::DrawNamePlate(int baseX, int baseY) {
     DrawGraphAnchor(baseX - 30, baseY, this->rateBar.handle(), DXDRAW_ANCHOR_TOP_RIGHT);
     DrawGraphAnchor(baseX, baseY, this->runner.handle(), DXDRAW_ANCHOR_TOP_RIGHT);
@@ -460,10 +483,18 @@ void rec_serect_disk_c::SlideDisk(int vect) {
     this->startC = GetNowCount();
 }
 
-void rec_serect_disk_c::DrawDiskSet(int baseX, int baseY, rec_select_sorttype_ec mode) {
+void rec_serect_disk_c::DrawDiskSet(int baseX, int baseY, rec_select_sorttype_ec mode, bool chall) {
     this->DrawNamePlate(baseX - 115, baseY - 20);
+    if (chall) {
+        this->DrawChall(baseX -  40, baseY + 50);
+    }
     this->DrawDisk(baseX, baseY);
     this->DrawSort(baseX - 60, baseY + 85, mode);
+}
+
+void rec_serect_disk_c::SetChallData(int round, int score) {
+    this->chall_round = round;
+    this->chall_score = score;
 }
 
 #pragma endregion

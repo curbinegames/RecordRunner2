@@ -78,6 +78,14 @@ static void SortSongWithSave(songdata_set_t &songdata, int dif, int &cmd) {
 	return;
 }
 
+static int GetNowScore(const rec_chall_savedata_st &data) {
+	int ret = 0;
+	for (size_t i = 0; i < data.now_score.size(); i++) {
+		ret += data.now_score[i].score;
+	}
+	return ret;
+}
+
 #endif /* sub action */
 
 #pragma region ui class
@@ -224,11 +232,12 @@ public:
 	rec_chall_ui_c() = default;
 	~rec_chall_ui_c() = default;
 
-	void InitUi(const MUSIC_BOX_2 &songdata, int dif) {
+	void InitUi(const MUSIC_BOX_2 &songdata, int dif, const rec_chall_savedata_st &chall_data) {
 		this->jacket.UpdateJacket(songdata.jacketPath);
 		this->detail.ReloadDif4th(songdata.difP);
 		this->previewSnd.UpdateSnd(songdata, dif);
 		this->previewSnd.StartSnd();
+		this->disk.SetChallData(chall_data.now_stage, GetNowScore(chall_data));
 	}
 
 	void Update4th(const tstring &jacketName, int cmd_folder) {
@@ -252,7 +261,7 @@ public:
 		if (songdata.sizeSort() == 0) {
 			this->backpic.DrawBackPic();
 			this->musicbar.DrawMusic(300, cmd, songdata);
-			this->disk.DrawDiskSet(-30, 25, songdata.sortMode);
+			this->disk.DrawDiskSet(-30, 25, songdata.sortMode, true);
 			this->detail.DrawDetailMinimal(20, 60, cmd.dif);
 			this->previewSnd.CheckTime();
 		}
@@ -260,7 +269,7 @@ public:
 			this->backpic.DrawBackPic();
 			this->jacket.DrawJacket(380, 85, 500);
 			this->musicbar.DrawMusic(300, cmd, songdata);
-			this->disk.DrawDiskSet(-30, 25, songdata.sortMode);
+			this->disk.DrawDiskSet(-30, 25, songdata.sortMode, true);
 			this->detail.DrawDetailAll(20, 60, songdata[cmd.music], cmd.dif);
 			this->previewSnd.CheckTime();
 			this->previewSnd.CheckSnd(songdata[cmd.music], cmd.dif);
@@ -368,6 +377,7 @@ void RecChallReadData(rec_chall_savedata_st &dest) {
 			fread(&dest.now_score[i].level,    sizeof(int),       1, fp);
 			fread(&dest.now_score[i].score,    sizeof(int),       1, fp);
 		}
+		fread(&dest.now_stage,  sizeof(int), 1, fp);
 		fread(&dest.best_score, sizeof(int), 1, fp);
 		for (size_t i = 0; i < dest.list.size(); i++) {
 			fread(&dest.list[i], sizeof(size_t), 1, fp);
@@ -386,6 +396,7 @@ void RecChallWriteData(const rec_chall_savedata_st &src) {
 			fwrite(&src.now_score[i].level,    sizeof(int),       1, fp);
 			fwrite(&src.now_score[i].score,    sizeof(int),       1, fp);
 		}
+		fwrite(&src.now_stage,  sizeof(int), 1, fp);
 		fwrite(&src.best_score, sizeof(int), 1, fp);
 		for (size_t i = 0; i < src.list.size(); i++) {
 			fwrite(&src.list[i], sizeof(size_t), 1, fp);
@@ -419,7 +430,7 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 		songdata.SetChallengeList(challdata.list);
 	}
 
-	uiClass.InitUi(songdata[cmd.music], cmd.dif);
+	uiClass.InitUi(songdata[cmd.music], cmd.dif, challdata);
 
 	while (1) {
 		ClearDrawScreen();
