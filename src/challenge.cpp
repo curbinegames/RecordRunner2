@@ -38,7 +38,6 @@
 
 #endif /* include */
 
-
 #if 1 /* sub action */
 
 /**
@@ -78,7 +77,7 @@ static void SortSongWithSave(songdata_set_t &songdata, int dif, int &cmd) {
 	return;
 }
 
-static int GetNowScore(const rec_chall_savedata_st &data) {
+static int GetNowScore(const rec_chall_savedata_c &data) {
 	int ret = 0;
 	for (size_t i = 0; i < data.now_score.size(); i++) {
 		ret += data.now_score[i].score;
@@ -232,12 +231,12 @@ public:
 	rec_chall_ui_c() = default;
 	~rec_chall_ui_c() = default;
 
-	void InitUi(const MUSIC_BOX_2 &songdata, int dif, const rec_chall_savedata_st &chall_data) {
+	void InitUi(const MUSIC_BOX_2 &songdata, int dif, const rec_chall_savedata_c &chall_data) {
 		this->jacket.UpdateJacket(songdata.jacketPath);
 		this->detail.ReloadDif4th(songdata.difP);
 		this->previewSnd.UpdateSnd(songdata, dif);
 		this->previewSnd.StartSnd();
-		this->disk.SetChallData(chall_data.now_stage, GetNowScore(chall_data));
+		this->disk.SetChallData(chall_data.now_section, GetNowScore(chall_data));
 	}
 
 	void Update4th(const tstring &jacketName, int cmd_folder) {
@@ -281,6 +280,125 @@ public:
 
 #pragma endregion
 /* ui class */
+
+#pragma region rec_chall_savedata_c
+
+bool rec_chall_savedata_c::ReadData(void) {
+	FILE *fp;
+	_wfopen_s(&fp, _T("save/Chall.dat"), _T("rb"));
+	if (fp == nullptr) { return false; }
+
+	for (size_t i = 0; i < this->now_score.size(); i++) {
+		ReadFileForTString(this->now_score[i].music_name, fp);
+		fread(&this->now_score[i].dif_type, sizeof(rec_dif_t), 1, fp);
+		fread(&this->now_score[i].level,    sizeof(int),       1, fp);
+		fread(&this->now_score[i].score,    sizeof(int),       1, fp);
+	}
+	fread(&this->best_score, sizeof(int), 1, fp);
+	for (size_t i = 0; i < this->list.size(); i++) {
+		fread(&this->list[i], sizeof(size_t), 1, fp);
+	}
+	fclose(fp);
+	return true;
+}
+
+bool rec_chall_savedata_c::WriteData(void) const {
+	FILE *fp;
+	_wfopen_s(&fp, L"save/Chall.dat", L"wb");
+	if (fp == nullptr) { return false; }
+
+	for (size_t i = 0; i < this->now_score.size(); i++) {
+		WriteFileForTString(this->now_score[i].music_name, fp);
+		fwrite(&this->now_score[i].dif_type, sizeof(rec_dif_t), 1, fp);
+		fwrite(&this->now_score[i].level,    sizeof(int),       1, fp);
+		fwrite(&this->now_score[i].score,    sizeof(int),       1, fp);
+	}
+	fwrite(&this->best_score, sizeof(int), 1, fp);
+	for (size_t i = 0; i < this->list.size(); i++) {
+		fwrite(&this->list[i], sizeof(size_t), 1, fp);
+	}
+	fclose(fp);
+	return true;
+}
+
+int rec_chall_savedata_c::CalNextLevel(void) const {
+	if (this->now_section <= 1) { return 6; }
+	int ret = 6;
+	for (size_t i = 0; i + 1 < this->now_section; i++) {
+		if ((this->now_section == 4) &&
+			(REC_CHALL_STEP11_BORDER < this->now_score[i].score)
+		) {
+			ret = max(ret, 11);
+		}
+		else if (REC_CHALL_STEP10_BORDER < this->now_score[i].score) {
+			ret = max(ret, 10);
+		}
+		else if (REC_CHALL_STEP9_BORDER < this->now_score[i].score) {
+			ret = max(ret, 9);
+		}
+		else if (REC_CHALL_STEP8_BORDER < this->now_score[i].score) {
+			ret = max(ret, 8);
+		}
+		else if (REC_CHALL_STEP7_BORDER < this->now_score[i].score) {
+			ret = max(ret, 7);
+		}
+	}
+	return ret;
+}
+
+void rec_chall_savedata_c::SetScore(const tstring music_name, rec_dif_t dif, int lv, int score) {
+	size_t idx = this->now_section - 1;
+	this->now_score[idx].music_name = music_name;
+	this->now_score[idx].dif_type   = dif;
+	this->now_score[idx].level      = lv;
+	switch (lv) {
+	case 1:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_1;
+		break;
+	case 2:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_2;
+		break;
+	case 3:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_3;
+		break;
+	case 4:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_4;
+		break;
+	case 5:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_5;
+		break;
+	case 6:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_6;
+		break;
+	case 7:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_7;
+		break;
+	case 8:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_8;
+		break;
+	case 9:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_9;
+		break;
+	case 10:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_10;
+		break;
+	case 11:
+		this->now_score[idx].score = score * REC_CHALL_DIF_BONUS_11;
+		break;
+	default:
+		this->now_score[idx].score = 0;
+		break;
+	}
+}
+
+void rec_chall_savedata_c::ResetList(void) {
+	for (size_t i = 0; i < this->list.size(); i++) {
+		this->list[i] = 0;
+	}
+}
+
+#pragma endregion
+/* rec_chall_savedata_c */
 
 #if 1 /* after class action */
 
@@ -367,44 +485,6 @@ static void RecSerectKeyActAll(now_scene_t &next, rec_to_play_set_t &toPlay,
 
 #endif /* after class action */
 
-void RecChallReadData(rec_chall_savedata_st &dest) {
-	FILE *fp;
-	_wfopen_s(&fp, L"save/Chall.dat", L"rb");
-	if (fp != nullptr) {
-		for (size_t i = 0; i < dest.now_score.size(); i++) {
-			ReadFileForTString(dest.now_score[i].music_name, fp);
-			fread(&dest.now_score[i].dif_type, sizeof(rec_dif_t), 1, fp);
-			fread(&dest.now_score[i].level,    sizeof(int),       1, fp);
-			fread(&dest.now_score[i].score,    sizeof(int),       1, fp);
-		}
-		fread(&dest.now_stage,  sizeof(int), 1, fp);
-		fread(&dest.best_score, sizeof(int), 1, fp);
-		for (size_t i = 0; i < dest.list.size(); i++) {
-			fread(&dest.list[i], sizeof(size_t), 1, fp);
-		}
-		fclose(fp);
-	}
-}
-
-void RecChallWriteData(const rec_chall_savedata_st &src) {
-	FILE *fp;
-	_wfopen_s(&fp, L"save/Chall.dat", L"wb");
-	if (fp != nullptr) {
-		for (size_t i = 0; i < src.now_score.size(); i++) {
-			WriteFileForTString(src.now_score[i].music_name, fp);
-			fwrite(&src.now_score[i].dif_type, sizeof(rec_dif_t), 1, fp);
-			fwrite(&src.now_score[i].level,    sizeof(int),       1, fp);
-			fwrite(&src.now_score[i].score,    sizeof(int),       1, fp);
-		}
-		fwrite(&src.now_stage,  sizeof(int), 1, fp);
-		fwrite(&src.best_score, sizeof(int), 1, fp);
-		for (size_t i = 0; i < src.list.size(); i++) {
-			fwrite(&src.list[i], sizeof(size_t), 1, fp);
-		}
-		fclose(fp);
-	}
-}
-
 now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 	/* int */
 	rec_select_command_st cmd;
@@ -412,7 +492,7 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 	/* typedef */
 	now_scene_t next = SCENE_EXIT;
 	songdata_set_t songdata;
-	rec_chall_savedata_st challdata;
+	rec_chall_savedata_c challdata;
 
 	/* class */
 	rec_chall_ui_c uiClass;
@@ -421,7 +501,7 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 	GetMouseWheelRotVol();
 	while (GetMouseInputLog2(NULL, NULL, NULL, NULL, true) == 0) {}
 	uiClass.cutin.SetIo(CUT_FRAG_OUT);
-	RecChallReadData(challdata);
+	challdata.ReadData();
 	if (challdata.list[0] == 0 && challdata.list[12] == 0) {
 		songdata.SearchChallenge(6);
 		songdata.GetChallengeList(challdata.list);
@@ -446,7 +526,7 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 		WaitTimer(WAIT_TIME_ON_GAMELOOP);
 	}
 
-	RecChallWriteData(challdata);
+	challdata.WriteData();
 
 	toPlay.isChallenge = true;
 
