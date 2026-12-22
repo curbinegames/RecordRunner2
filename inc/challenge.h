@@ -52,7 +52,9 @@ public:
 	bool WriteData(void) const;
 	int CalNextLevel(void) const;
 	void SetScore(const tstring music_name, rec_dif_t dif, int lv, int score);
+	int GetNowScore(void) const;
 	void ResetList(void);
+	void ResetScore(void);
 };
 
 extern now_scene_t rec_challenge(rec_to_play_set_t &toPlay);

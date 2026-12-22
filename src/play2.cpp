@@ -21,6 +21,7 @@
 #include <RecSave.h>
 #include <RecScoreFile.h>
 #include <RecWindowRescale.h>
+#include <challenge.h>
 
 /* rec play include */
 #include <playbox.h>
@@ -2534,7 +2535,24 @@ now_scene_t play3(const rec_to_play_set_t &ps) {
 	ret = RecPlayMain(toResult, ps, mapPath);
 
 	if (ret == SCENE_RESULT) {
-		ret = result(toResult, ps);
+		if (ps.isChallenge) {
+			rec_chall_savedata_c chall_data;
+			chall_data.ReadData();
+			chall_data.SetScore(toResult.nameset.songN, (rec_dif_t)ps.dif, toResult.map_detail.Lv, toResult.userpal.score.GetAllScore());
+			chall_data.now_section++;
+			chall_data.ResetList();
+			chall_data.WriteData(); // リザルト入って終了されるとシークレットに行かれる。順番考えないといけないね
+			ret = result(toResult, ps);
+			if (chall_data.now_section == 4) {
+				chall_data.best_score = max(chall_data.best_score, chall_data.GetNowScore());
+				// チャレンジ用のリザルト表示
+				chall_data.ResetScore();
+				chall_data.WriteData();
+			}
+		}
+		else {
+			ret = result(toResult, ps);
+		}
 	}
 
 	if ((ret == SCENE_SELECT) && ps.isChallenge) {

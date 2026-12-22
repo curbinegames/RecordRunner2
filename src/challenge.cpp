@@ -40,51 +40,6 @@
 
 #if 1 /* sub action */
 
-/**
- * 曲リストを並び替えします
- * @param[in] songdata 曲データ
- * @param[in] dif 難易度
- * TODO: songdata_set_tの中に入れる。
- */
-static void SortSong(songdata_set_t &songdata) {
-	songdata.SearchChallenge(6);
-	songdata.SortByNowMode();
-}
-
-/**
- * SortSongで並び替えをした後、cmdを前と同じ曲に合わせます
- * @param[in] songdata 曲データ
- * @param[in] mode 並び替えの方法
- * @param[in] dif 難易度
- * @param[out] cmd commandの格納場所
- */
-static void SortSongWithSave(songdata_set_t &songdata, int dif, int &cmd) {
-	tstring save;
-	if (songdata.sizeSort() == 0) {
-		cmd = 0;
-		SortSong(songdata);
-		return;
-	}
-	save = songdata[betweens(0, cmd, songdata.sizeSort() - 1)].musicName.get_str();
-	SortSong(songdata);
-	for (int i = 0; i < songdata.sizeSort(); i++) {
-		if (save == songdata[i].musicName.get_str()) {
-			cmd = i;
-			break;
-		}
-	}
-	cmd = min(cmd, songdata.sizeSort() - 1);
-	return;
-}
-
-static int GetNowScore(const rec_chall_savedata_c &data) {
-	int ret = 0;
-	for (size_t i = 0; i < data.now_score.size(); i++) {
-		ret += data.now_score[i].score;
-	}
-	return ret;
-}
-
 #endif /* sub action */
 
 #pragma region ui class
@@ -236,7 +191,7 @@ public:
 		this->detail.ReloadDif4th(songdata.difP);
 		this->previewSnd.UpdateSnd(songdata, dif);
 		this->previewSnd.StartSnd();
-		this->disk.SetChallData(chall_data.now_section, GetNowScore(chall_data));
+		this->disk.SetChallData(chall_data.now_section, chall_data.GetNowScore());
 	}
 
 	void Update4th(const tstring &jacketName, int cmd_folder) {
@@ -250,6 +205,7 @@ public:
 	void UpdateUD(const MUSIC_BOX_2 &songdata, int vect, int cmd_folder) {
 		if (cmd_folder == 1) {
 			this->detail.ReloadDif4th(songdata.difP);
+			this->detail.SetDif(songdata.LvType);
 		}
 		this->musicbar.SlideBar(vect);
 		this->disk.SlideDisk(vect);
@@ -294,7 +250,8 @@ bool rec_chall_savedata_c::ReadData(void) {
 		fread(&this->now_score[i].level,    sizeof(int),       1, fp);
 		fread(&this->now_score[i].score,    sizeof(int),       1, fp);
 	}
-	fread(&this->best_score, sizeof(int), 1, fp);
+	fread(&this->now_section, sizeof(int), 1, fp);
+	fread(&this->best_score,  sizeof(int), 1, fp);
 	for (size_t i = 0; i < this->list.size(); i++) {
 		fread(&this->list[i], sizeof(size_t), 1, fp);
 	}
@@ -313,7 +270,8 @@ bool rec_chall_savedata_c::WriteData(void) const {
 		fwrite(&this->now_score[i].level,    sizeof(int),       1, fp);
 		fwrite(&this->now_score[i].score,    sizeof(int),       1, fp);
 	}
-	fwrite(&this->best_score, sizeof(int), 1, fp);
+	fwrite(&this->now_section, sizeof(int), 1, fp);
+	fwrite(&this->best_score,  sizeof(int), 1, fp);
 	for (size_t i = 0; i < this->list.size(); i++) {
 		fwrite(&this->list[i], sizeof(size_t), 1, fp);
 	}
@@ -391,10 +349,28 @@ void rec_chall_savedata_c::SetScore(const tstring music_name, rec_dif_t dif, int
 	}
 }
 
+int rec_chall_savedata_c::GetNowScore(void) const {
+	int ret = 0;
+	for (size_t i = 0; i < this->now_score.size(); i++) {
+		ret += this->now_score[i].score;
+	}
+	return ret;
+}
+
 void rec_chall_savedata_c::ResetList(void) {
 	for (size_t i = 0; i < this->list.size(); i++) {
 		this->list[i] = 0;
 	}
+}
+
+void rec_chall_savedata_c::ResetScore(void) {
+	for (size_t i = 0; i < this->now_score.size(); i++) {
+		this->now_score[i].music_name = _T("");
+		this->now_score[i].dif_type   = REC_DIF_EASY;
+		this->now_score[i].level      = 1;
+		this->now_score[i].score      = 0;
+	}
+	this->now_section = 1;
 }
 
 #pragma endregion
@@ -497,13 +473,12 @@ now_scene_t rec_challenge(rec_to_play_set_t &toPlay) {
 	/* class */
 	rec_chall_ui_c uiClass;
 
-	SortSong(songdata);
 	GetMouseWheelRotVol();
 	while (GetMouseInputLog2(NULL, NULL, NULL, NULL, true) == 0) {}
 	uiClass.cutin.SetIo(CUT_FRAG_OUT);
 	challdata.ReadData();
 	if (challdata.list[0] == 0 && challdata.list[12] == 0) {
-		songdata.SearchChallenge(6);
+		songdata.SearchChallenge(challdata.CalNextLevel());
 		songdata.GetChallengeList(challdata.list);
 	}
 	else {
