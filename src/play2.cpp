@@ -22,6 +22,7 @@
 #include <RecScoreFile.h>
 #include <RecWindowRescale.h>
 #include <challenge.h>
+#include <resultChall.h>
 
 /* rec play include */
 #include <playbox.h>
@@ -2456,7 +2457,6 @@ static now_scene_t RecPlayMain(
 	RecResetPlayObjectNum(recfp);
 	rec_bgm_system_g.SetMem(recfp.nameset.mp3FN);
 	rec_bgm_system_g.Play(true, false, true);
-	WaitTimer(WAIT_TIME_AFTER_MUSICPLAY);
 	Stime = GetNowCount();
 	allsetClass.cutin.SetIo(CUT_FRAG_OUT);
 	//ゲーム開始
@@ -2537,23 +2537,29 @@ now_scene_t play3(const rec_to_play_set_t &ps) {
 	if (ret == SCENE_RESULT) {
 		if (ps.isChallenge) {
 			rec_chall_savedata_c chall_data;
+			rec_chall_savedata_c for_result_data;
 			chall_data.ReadData();
 			chall_data.SetScore(toResult.nameset.songN, (rec_dif_t)ps.dif, toResult.map_detail.Lv, toResult.userpal.score.GetAllScore());
 			chall_data.now_section++;
 			chall_data.ResetList();
 			chall_data.WriteData(); // リザルト入って終了されるとシークレットに行かれる。順番考えないといけないね
-			ret = result(toResult, ps);
 			if (chall_data.now_section == 4) {
 				chall_data.best_score = max(chall_data.best_score, chall_data.GetNowScore());
-				// チャレンジ用のリザルト表示
+				for_result_data = chall_data;
 				chall_data.ResetScore();
 				chall_data.WriteData();
+			}
+			ret = result(toResult, ps);
+			if (for_result_data.now_section == 4) {
+				RecResultChall(for_result_data);
 			}
 		}
 		else {
 			ret = result(toResult, ps);
 		}
 	}
+
+	if (ret == SCENE_EXIT) { return SCENE_EXIT; }
 
 	if ((ret == SCENE_SELECT) && ps.isChallenge) {
 		ret = SCENE_CHALLENGE;

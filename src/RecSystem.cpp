@@ -93,6 +93,7 @@ void rec_sys_bgm::Play(bool force, bool loop, bool top_position) {
 	else {
 		PlaySoundMem(snd.handle(), DX_PLAYTYPE_BACK, top_position);
 	}
+	WaitTimer(WAIT_TIME_AFTER_MUSICPLAY);
 }
 
 void rec_sys_bgm::Delete(void) {

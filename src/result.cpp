@@ -326,7 +326,6 @@ static now_scene_t ViewResult(const rec_result_pal_t &val) {
 	rec_cutin_c cutin;
 
 	rec_bgm_system_g.Play(true, true, true);
-	WaitTimer(WAIT_TIME_AFTER_MUSICPLAY);
 	cutin.SetIo(CUT_FRAG_OUT);
 	while (1) {
 		ClearDrawScreen(); /* •`‰æƒGƒŠƒA‚±‚±‚©‚ç */

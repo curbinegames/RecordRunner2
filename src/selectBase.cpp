@@ -325,7 +325,6 @@ void rec_serect_preview_sound_c::StartSnd(void) {
     rec_bgm_system_g.SetCurrentPosition(this->preTime[this->SongPrePat]);
     rec_bgm_system_g.SetVolume(0);
     rec_bgm_system_g.Play(true, false, false);
-    WaitTimer(WAIT_TIME_AFTER_MUSICPLAY);
     this->SongPreSTime = GetNowCount();
 }
 
